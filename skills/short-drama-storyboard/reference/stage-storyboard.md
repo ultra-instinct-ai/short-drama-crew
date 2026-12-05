@@ -597,7 +597,7 @@ cuts the episode as in `../../short-drama-core/reference/edit-tools.md` (FilmCra
 locked picture as one piece on its timecode:
 
 ```bash
-$SD prompt <project> score E01            # planned spotting sheet: SMPTE rows + ≤120 s Seed Audio sections
+$SD prompt <project> score E01            # planned spotting sheet: SMPTE rows + ≤360 s Seed Audio sections
 ```
 
 The sheet lays the segments end to end — scene beds (BGE), every line (where the music ducks), each
@@ -609,16 +609,16 @@ then asks for the episode's `wji.assets.edit` and `wji.assets.mix`.
 
 ### Per-segment soundtrack node (`audioTrack: bed` / `full`)
 
-`seed-audio-1.0` (the voice-sample model of stage 2) generates a whole **audio scene** from one
-prompt: speech, sound effects, ambience and music in one track, up to 120 s, and a
-**`[start s:end s]` timecode in front of an element pins it to that interval** (100 ms
-precision). In `bed` / `full` every segment gets a soundtrack node next to its video node and the
+`seed-audio-1.5` (the voice-sample model of stage 2) generates a whole **audio scene** from one
+prompt: speech, sound effects, ambience and music in one track, up to 6 min, and a
+**`[start s:end s]` timecode in front of an element pins it to that interval**. Every spoken line
+is quoted in full (`reference/seed-audio.md`). In `bed` / `full` every segment gets a soundtrack node next to its video node and the
 music goes into the clip prompt too; the prompt is derived — not written — from `segment.sound` and
 the cut timing:
 
 ```bash
 $SD prompt <project> audio E01-05            # bed (default)
-$SD prompt <project> audio E01-02 --full     # + the lines, in the @AudioN voices
+$SD prompt <project> audio E01-02 --full     # + the lines, quoted, in the @Audio N voices
 ```
 
 ```
@@ -635,8 +635,8 @@ No dialogue, no vocals, no narration.
 music, no voices: the editor's music-and-effects track, and what the video model's same-pass sound
 is checked against; **`full`** — the bed plus every line at its cut (start = cut start +
 `speechLeadSeconds`, length from the reading rate), each read in the connected voice sample
-(`--from` the voice display nodes in speaking order → `@Audio1..3`; Seed Audio takes at most 3, so a
-segment with four speakers stays `bed`); **`none`** / **`post`** — no node. Music dynamics are
+(`--from` the voice display nodes in speaking order → `@Audio 1..6`; Seed Audio 1.5 takes at most
+6, so a segment with seven speakers stays `bed`); **`none`** / **`post`** — no node. Music dynamics are
 written as cues on `sound.music` in every mode:
 
 ```json
@@ -648,7 +648,7 @@ written as cues on `sound.music` in every mode:
 `at` is a cut number (its start) or seconds inside the segment; `do` ∈ `enter / swell / duck /
 drop / silence / out`. Cues cut the timeline into timecoded states; a plain string is an intent
 with no cues (music under everything), `N/A` is no music. Gated (`sound`, `audio-track`): cues
-valid, ≤ 120 s, prompt ≤ 2048 characters, ≤ 3 voices in `full`. The rules for the bed are the
+valid, ≤ 360 s, prompt ≤ 10 000 characters, ≤ 6 voices in `full`. The rules for the bed are the
 `craft-motion.md` §1.6 rules — ambience identical across a scene, sfx on their cut, music a
 timeline decision — the node just makes them audible. `render segment` prints the prompt under
 `## 音轨提示词`; `manifest` asks for `wji.nodes.track` / `wji.assets.track` per segment and the asset

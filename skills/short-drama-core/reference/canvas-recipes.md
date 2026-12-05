@@ -34,9 +34,9 @@ wji canvas add image -c CV -n "C01 headshot" -m "<image model>" -r 1:1 \
   --at 400,0 --prompt-file /tmp/C01-headshot.txt --json | jq -r .id            # → H1
 wji canvas add image -c CV -n "C01 sheet" --from H1 -m "<image model>" -r 16:9 \
   --prompt-file /tmp/C01-sheet.txt --json | jq -r .id                          # → S1
-wji canvas add audio -c CV -n "C01 voice" --from H1 -m seed-audio-1.0 \
+wji canvas add audio -c CV -n "C01 voice" --from H1 -m seed-audio-1.5 \
   -p "$(SD prompt <project> voice C01)" --json | jq -r .id                     # → V1; references the HEADSHOT
-#   the prompt is （age;identity;personality;timbre;pitch;pace;accent;emotion;此刻<direction>）<line>
+#   the prompt is （age;identity;personality;timbre;pitch;pace;accent;emotion;此刻<direction>）“<line>”
 SD bind <project> characters.C01.wji.nodes.headshot H1      # sheet S1, voice V1
 ```
 
@@ -199,16 +199,16 @@ reference support (`params.voiceSamples: false`).
 
 **Soundtrack.** By default (`params.audioTrack: post`) there is **no per-segment soundtrack node**:
 the clips carry no music, the episode is edited first, and the score + sound design are made over the
-edit, one Seed Audio node per ≤ 120 s section (see the post recipe below). Only in `bed` / `full`
+edit, one Seed Audio node per ≤ 360 s section (see the post recipe below). Only in `bed` / `full`
 does each segment get a **soundtrack node** beside its video node — no `--from` for a bed, the voice
 display nodes in speaking order for `--full`:
 
 ```bash
 SD prompt <project> audio E01-01 > /tmp/E01-01-audio.txt                    # timecoded ambience / sfx / music
-wji canvas add audio -c E1 -n "E01-01 track" -m seed-audio-1.0 --prompt-file /tmp/E01-01-audio.txt --json | jq -r .id   # → A1
+wji canvas add audio -c E1 -n "E01-01 track" -m seed-audio-1.5 --prompt-file /tmp/E01-01-audio.txt --json | jq -r .id   # → A1
 SD bind <project> --ep 1 storyboard.segments.E01-01.wji.nodes.track A1
-wji canvas gen A1 --yes --wait                                                # ~0.15 credits a minute; attach: fs set <shot dataset> --add-images <asset>
-# --full: wji canvas add audio … --from D_C02_VOICE D_C01_VOICE  (→ @Audio1 @Audio2, the order the prompt names them)
+wji canvas gen A1 --yes --wait                                                # ~45 credits a minute; attach: fs set <shot dataset> --add-images <asset>
+# --full: wji canvas add audio … --from D_C02_VOICE D_C01_VOICE  (→ @Audio 1 @Audio 2, the order the prompt names them)
 ```
 
 **Post soundtrack (`audioTrack: post`)** — after every clip is bound and the episode is edited:
@@ -216,10 +216,10 @@ wji canvas gen A1 --yes --wait                                                # 
 ```bash
 wji asset upload ./E01-edit.mp4 --json | jq -r .id                            # the locked edit, no music → EDIT
 SD bind <project> --ep 1 wji.assets.edit EDIT
-SD prompt <project> score E01 > /tmp/E01-score.md                            # planned spotting sheet + ≤120 s sections
+SD prompt <project> score E01 > /tmp/E01-score.md                            # planned spotting sheet + ≤360 s sections
 # Sound Designer conforms it to the edit's real cuts and writes one bed prompt per section
-wji canvas add audio -c E1 -n "E01 score 1" -m seed-audio-1.0 --prompt-file /tmp/E01-score-1.txt --json | jq -r .id
-wji canvas gen <node> --yes --wait                                            # ask first; ~0.15 credits a minute
+wji canvas add audio -c E1 -n "E01 score 1" -m seed-audio-1.5 --prompt-file /tmp/E01-score-1.txt --json | jq -r .id
+wji canvas gen <node> --yes --wait                                            # ask first; ~45 credits a minute (a video-to-audio node --from the edit: ~270)
 # lay the sections under the edit — SoundCraft, or ffmpeg if soundcraft-cli is missing (edit-tools.md)
 wji asset upload ./E01-mix.mp4 --json | jq -r .id                             # → MIX
 SD bind <project> --ep 1 wji.assets.mix MIX

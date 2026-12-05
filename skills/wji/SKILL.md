@@ -149,6 +149,12 @@ wji gen audio -m <modelName> -p "rain on a tin roof" --wait
 - **Check the spending policy in *Rules* before you submit:** a single image
   just runs; video, audio and anything with `-n` above 1 need a yes in the
   chat first — unless the user's message carried `-auto`.
+- **Seed Audio 1.5** (`seed-audio-1.5`): every spoken word goes in the prompt,
+  quoted — `Woman (@Audio 1, warm, unhurried): "Welcome back."` — or the request is rejected;
+  `No speech.` when nothing should be said. Up to 6 `--ref-audio` voices (`@Audio 1..6`), or one
+  `--ref` image alone; `--set audioTask=separate` splits a mix, `--set audioTask=dub --set
+  target_language=en` re-voices a video (on a canvas node). Prompt guide:
+  https://ai.byteplus.com/ark/region:ap-southeast-1/docs/seed-audio-1-5-prompt-guide
 - References are `assetId[:label[:weight]]`: `--ref 65f0…:hero:0.6`. Reference
   *assets*, not file paths — upload first with `wji asset upload`.
 - Model-specific parameters go through `--set` (`--set quality=high`); read the

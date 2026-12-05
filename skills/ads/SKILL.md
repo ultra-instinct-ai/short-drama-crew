@@ -163,8 +163,9 @@ names. Ratio, resolution and duration are validated against the model — copy t
   repeat the product-identity line.
 - Product in frame for the whole clip unless the shot list says otherwise; no text in the video
   prompt (captions and CTA are overlays).
-- Voice-over and music: `wji canvas add audio -c CV -m seed-audio-1.0 --prompt-file prompts/vo.txt`
-  when the user wants a VO bed; the script lines come from the brief's must-say.
+- Voice-over and music: `wji canvas add audio -c CV -m seed-audio-1.5 --prompt-file prompts/vo.txt`
+  when the user wants a VO bed; the script lines come from the brief's must-say, each quoted in
+  full (`Woman (warm low-mid register, poised ad delivery): "…"`), music kept low under the voice.
 - Quote the whole row, generate after the yes, download and review every clip against the still
   it came from (same product, same light), regenerate the ones that drift.
 

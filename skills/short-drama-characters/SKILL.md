@@ -42,9 +42,9 @@ Read `reference/stage-characters.md`. The bible shape follows
 4. `characters` canvas (`wji canvas create characters` once; Art Director designs, Operator
    executes): per character a title node, a **headshot** image node (1:1, portrait prompt), a
    **sheet** image node (16:9, `--from` the headshot) — both prompts from `$SD prompt <project>
-   image C01 --asset headshot|sheet`, in `params.imagePromptLang` — and a **voice** audio node (`seed-audio-1.0`, `--from` the headshot — the model
+   image C01 --asset headshot|sheet`, in `params.imagePromptLang` — and a **voice** audio node (`seed-audio-1.5`, `--from` the headshot — the model
    reads the face and invents a voice; `prompt voice C01` composes a dry-voice prompt: age,
-   identity, personality, timbre, pitch, pace, accent, emotion, then the acted line). Recipes:
+   identity, personality, timbre, pitch, pace, accent, emotion, then the acted line in quotes). Recipes:
    `../short-drama-core/reference/canvas-recipes.md`.
 5. Generate **headshots first** (single images run without asking; a batch of them is a batch —
    quote the total), inspect, then sheets and voices from the approved headshots. Listen to each

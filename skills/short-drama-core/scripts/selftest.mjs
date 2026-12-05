@@ -1522,7 +1522,7 @@ const breaks = (gateId, project, episode, needle) => {
   const p = clone(PROJECT);
   const c = p.characters[0];
   const vp = voiceSamplePrompt(c, paramsOf(p));
-  ok(vp.endsWith(`）${c.voice.sample.line}`), 'sample prompt ends with the bare line');
+  ok(vp.endsWith(`）“${c.voice.sample.line}”`), 'sample prompt ends with the line in quotes (Seed Audio 1.5 reads only the quoted text)');
   const brief = vp.slice(1, vp.indexOf('）'));
   for (const part of [c.profile.ageRange, c.profile.identity, c.voice.timbre, c.voice.pitch, c.voice.pace, c.voice.accent, c.voice.emotion, c.voice.sample.direction]) {
     ok(brief.includes(part), `voice brief carries "${part}"`);
@@ -1544,7 +1544,7 @@ const breaks = (gateId, project, episode, needle) => {
   delete off.characters[0].voice.sample;
   ok(GATES.find((g) => g.id === 'voice').run(makeContext(off, { 1: E01 })).length === 0, 'voiceSamples false drops the sample requirement');
   const m = manifest(p, { 1: E01 }, { stage: 'characters' });
-  ok(m.some((it) => it.item.endsWith('wji.nodes.voice') && it.hint.includes('seed-audio-1.0')), 'manifest demands the voice node on the headshot');
+  ok(m.some((it) => it.item.endsWith('wji.nodes.voice') && it.hint.includes('seed-audio-1.5')), 'manifest demands the voice node on the headshot');
   ok(!manifest(off, { 1: E01 }, { stage: 'characters' }).some((it) => it.item.endsWith('wji.nodes.voice')), 'and drops it when voiceSamples is false');
 }
 
@@ -1740,13 +1740,14 @@ const breaks = (gateId, project, episode, needle) => {
   ok(bed.prompt.includes('No dialogue, no vocals, no narration.'), 'a bed carries no voices');
   eq(bed.references.length, 0, 'a bed references no voices');
   const full = audioPrompt(PB, E01, E01.storyboard.segments[1], { mode: 'full' });
-  eq(full.references.map((r) => r.label).join(','), '@Audio1,@Audio2', 'full mode references the speakers as @AudioN');
-  ok(full.prompt.includes('[5.5s:7.1s] @Audio1 (the stocky man in his sixties with a grey crew cut), slow and gravelly'), 'a line is timecoded into its cut after the lead-in, in its voice and direction');
-  ok(full.prompt.includes('says: 又是你值夜班。'), 'the line is verbatim');
+  eq(full.references.map((r) => r.label).join(','), '@Audio 1,@Audio 2', 'full mode references the speakers as @Audio N');
+  ok(full.prompt.includes('[5.5s:7.1s] 老陈 (@Audio 1, the stocky man in his sixties with a grey crew cut, slow and gravelly'), 'a line is timecoded into its cut after the lead-in, Name (@Audio N, identity, direction)');
+  ok(full.prompt.includes('): "又是你值夜班。"'), 'the line is verbatim, in quotes');
+  ok(full.prompt.includes('Speak only the quoted dialogue'), 'names, timecodes and directions are not read aloud');
   const noMusic = audioPrompt(PB, E01, E01.storyboard.segments[0]);
   ok(noMusic.prompt.includes('No music.'), 'N/A music is stated');
   const md = renderSegment(PB, E01, 'E01-05');
-  ok(md.includes('## 音轨提示词（seed-audio-1.0 · bed · 11 s）') && md.includes('配乐：the low cello note（镜1 enter，镜3 swell，10.5s silence）'), 'segment markdown carries the soundtrack prompt and the cues');
+  ok(md.includes('## 音轨提示词（seed-audio-1.5 · bed · 11 s）') && md.includes('配乐：the low cello note（镜1 enter，镜3 swell，10.5s silence）'), 'segment markdown carries the soundtrack prompt and the cues');
   // gates
   const e = clone(E01); e.storyboard.segments[4].sound.music = { intent: '', cues: [] };
   breaks('sound', PROJECT, e, 'music.intent');
@@ -1755,12 +1756,12 @@ const breaks = (gateId, project, episode, needle) => {
   const e3 = clone(E01); e3.storyboard.segments[4].sound.music.cues[0].at = '40s';
   breaks('sound', PROJECT, e3, 'inside the segment');
   const e4 = clone(E01); e4.storyboard.segments[4].sound.ambience = 'x'.repeat(AUDIO_MAX_CHARS);
-  breaks('audio-track', PB, e4, 'max 2048');
+  breaks('audio-track', PB, e4, 'max 10000');
   const p = clone(PROJECT); p.params.audioTrack = 'full';
   p.characters.push({ id: 'C04', name: '路人', tier: 'functional', role: 'r', from: ['原创'], identityEn: 'a passer-by in a wet coat', voice: { videoDirection: 'flat' } });
   const e5 = clone(E01); e5.scenes[1].characters.push('C03', 'C04');
   e5.scenes[1].flow[9].speaker = 'C03'; e5.scenes[1].flow[10].speaker = 'C04';   // E01-03 now has four speakers
-  ok(failures('audio-track', p, e5).some((m) => m.includes('at most 3 reference voices')), 'full mode refuses more than three speakers');
+  ok(!failures('audio-track', p, e5).some((m) => m.includes('reference voices')), 'full mode takes four speakers (Seed Audio 1.5 takes up to six)');
   const p2 = clone(PROJECT); p2.params.audioTrack = 'none';
   eq(failures('audio-track', p2, E01).length, 0, 'audioTrack none skips the gate');
   const p3 = clone(PROJECT); p3.params.audioTrack = 'stems';
@@ -1799,9 +1800,9 @@ const breaks = (gateId, project, episode, needle) => {
   ok(sheet.rows.some((r) => r.layer === 'story' && r.what.startsWith('hook')) && sheet.rows.some((r) => r.layer === 'story' && r.what.startsWith('cliff')), 'the hook and the cliff anchor 起 / 合');
   eq(sheet.sections.length, 1, 'a 68 s episode is one Seed Audio section');
   const eLong = clone(E01);
-  for (const sg of eLong.storyboard.segments) for (const c of sg.cuts) c.seconds *= 2;   // 136 s
+  for (const sg of eLong.storyboard.segments) for (const c of sg.cuts) c.seconds *= 6;   // 408 s
   const long = scoreSheet(PROJECT, eLong, { fps: 25 });
-  ok(long.sections.length === 2 && long.sections.every((x) => x.seconds <= AUDIO_MAX_SECONDS), 'a long episode splits into ≤ 120 s sections');
+  ok(long.sections.length === 2 && long.sections.every((x) => x.seconds <= AUDIO_MAX_SECONDS), 'a long episode splits into ≤ 360 s sections');
   eq(long.sections[0].segments.join(','), 'E01-01', 'the split falls on the scene change');
   eq(long.fps, 25, '--fps overrides the frame rate');
   const pp = clone(PROJECT); const eDone = clone(E01);
