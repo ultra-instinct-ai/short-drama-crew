@@ -2,7 +2,7 @@
 
 Use for every episode of a project in `params.audioTrack: post` (the default) once its clips are edited into a locked cut, and whenever the user hands over a finished or rough-cut video and asks to "add a mix / 加混音 / 配樂". The clips are generated without music, segment by segment, so music and sound design are made here, once, over the whole edit — that is the only place a cue can carry across a cut. AI video (Seedance with audio on) already carries **dialogue, Foley and diegetic SFX**, so the default job adds only the layers the video lacks.
 
-**With a project on disk**, start from the planned spotting sheet: `$SD prompt <project> score E01` (SMPTE rows for the scene beds, every line, each segment's music cues, the `post: true` sound design, the sfx already in the clips, the hook / turns / 爽点 / cliff, and the ≤120 s sections). Then conform it to the edit in Step 1 — trims and re-timed clips move every row after them. Full theory, loudness standards and sources: `film-mixing-guideline.md` (sections 2, 5, 6, 8).
+**With a project on disk**, start from the planned spotting sheet: `$SD prompt <project> score E01` (SMPTE rows for the scene beds, every line, each segment's music cues, the `post: true` sound design, the sfx already in the clips, the hook / turns / 爽点 / cliff, and the ≤360 s sections). Then conform it to the edit in Step 1 — trims and re-timed clips move every row after them. Full theory, loudness standards and sources: `film-mixing-guideline.md` (sections 2, 5, 6, 8).
 
 ## Default layer policy
 
@@ -52,7 +52,7 @@ Short-drama grammar: hit the 爽點 on the frame, keep one music intent per sect
 Format every cue with **both** SMPTE timecode `HH:MM:SS:FF` at the video's frame rate and seconds to 0.1 s (Seed Audio's dialogue timing precision is ~100 ms). Frame = round(seconds × fps). Snap hits to detected cut times.
 
 ```
-Project: <name>  Video: <file>  Duration: 00:02:19:00 (139.0 s)  FPS: 24  Section split for Seed Audio: ≤120 s
+Project: <name>  Video: <file>  Duration: 00:02:19:00 (139.0 s)  FPS: 24  Section split for Seed Audio: ≤360 s
 
 | # | TC in      | TC out     | sec in–out    | 起承轉合 | Layer        | Action  | Description |
 |---|------------|------------|---------------|---------|--------------|---------|-------------|
@@ -68,10 +68,10 @@ Actions: `enter | swell | duck | drop | silence | sting | riser | whoosh | out |
 
 ## Step 4. Seed Audio prompts (Operator runs them)
 
-- One Seed Audio job per ≤120 s section; split at a scene change or a music silence, never mid-phrase. Local time 0 = section start; write the offset in the header.
+- One Seed Audio job per ≤360 s section (most episodes are one); split at a scene change or a music silence, never mid-phrase. Local time 0 = section start; write the offset in the header.
 - **Bed mode, no voices**: "No dialogue, no vocals, no lyrics, no Foley, no footsteps, no hard sound effects already in the picture."
 - Write timeline lines `[start s:end s]` from the cue sheet: BGE/ambience continuous first, then BGM cues, then sound-design hits. Leave dialogue spans quiet ("music ducks under dialogue").
-- Default model `seed-audio-1.0` (confirm live). Prompt ≤2048 chars. Package for the Operator: prompt files, durations, section offsets, credit estimate.
+- Default model `seed-audio-1.5` (confirm live). Prompt ≤10 000 chars; music kept low under the lines; prompt grammar in `seed-audio.md`. Locked edit uploaded? A video-to-audio node `--from` the edit (same timeline + `No speech.`) syncs hits to the picture at the video rate. Package for the Operator: prompt files, durations, section offsets, credit estimate.
 - If the user only wants BGM, drop BGE/ambience/sound-design lines and say "instrumental BGM only".
 
 ## Step 5. Mix spec (for whoever lays it under the video)

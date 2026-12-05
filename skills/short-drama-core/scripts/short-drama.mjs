@@ -40,7 +40,7 @@
 //                                                      the image node's prompt, in params.imagePromptLang (+ negative, ratio, reference)
 //   prompt   <project> audio E01-01 [--full]          the segment's Seed Audio soundtrack prompt (timecoded ambience / sfx / music, + lines with --full)
 //   prompt   <project> score E01 [--fps 24]           the episode's spotting sheet for the post soundtrack (audioTrack post): planned
-//                                                      timecodes of scenes, lines, music cues and post sfx, and the ≤120 s Seed Audio sections
+//                                                      timecodes of scenes, lines, music cues and post sfx, and the ≤360 s Seed Audio sections
 //   dashboard <project> [--output dashboard.html] [--force]
 //                                                      copy the static dashboard next to the project; it loads project.json
 //   manifest <project> [--stage …] [--ep N]           unbound WJI objects, in execution order
@@ -318,17 +318,19 @@ export function storyboardPanelPhrase(n, label, lang = 'en') {
 /** The sketch look every storyboard grid is drawn in — never a finished picture the clip could copy. */
 export const STORYBOARD_SKETCH = 'very simple rough storyboard thumbnails: quick loose black pencil outlines on plain white paper, each figure a few strokes with a blank oval face and no features, the room reduced to a few outline shapes, flat line art only — no shading, no hatching, no grey tones, no texture, no detail, no colour, no text, no speech bubbles, no arrows';
 /** TTS model for the character voice sample; it takes the headshot as its one reference image. */
-export const VOICE_MODEL = 'seed-audio-1.0';
+export const VOICE_MODEL = 'seed-audio-1.5';
 /**
  * The same model is a full audio-scene generator, not a TTS: one prompt gives speech, sound effects,
- * ambience and music in one track, up to 120 s, and a `[start s:end s]` timecode in front of an
- * element pins it to that interval (100 ms precision). Up to 3 reference audios (`@Audio1..3`) or one
- * reference image — never both. Prompt ≤ 2048 characters.
+ * ambience and music in one track, up to 6 min, and a `[start s:end s]` timecode in front of an
+ * element pins it to that interval. Every spoken line must be written out in full, in quotes —
+ * Seed Audio 1.5 rejects a speech prompt without it. Up to 6 reference audios (`@Audio 1..6`, each
+ * 2–30 s, 180 s in all), or one reference image alone, or one video with or without the audios.
+ * Prompt ≤ 10000 characters.
  */
 export const AUDIO_MODEL = VOICE_MODEL;
-export const AUDIO_MAX_SECONDS = 120;
-export const AUDIO_MAX_CHARS = 2048;
-export const AUDIO_MAX_REFS = 3;
+export const AUDIO_MAX_SECONDS = 360;
+export const AUDIO_MAX_CHARS = 10000;
+export const AUDIO_MAX_REFS = 6;
 /**
  * Where the soundtrack is made. `post`: no music in the clips and no per-segment audio node — the
  * score and sound design are made once over the edited episode (`prompt score`). `none`: nothing.
@@ -2147,7 +2149,8 @@ const tc = (a, b) => `[${a.toFixed(1)}s:${b.toFixed(1)}s]`;
 /**
  * The Seed Audio prompt for a segment's soundtrack, derived from `sound` and the cuts: every element
  * carries a `[start s:end s]` timecode so the bed lines up with the clip. `bed` = ambience + sfx +
- * music, no voices; `full` adds every line at its cut, read in the connected `@AudioN` voices.
+ * music, no voices; `full` adds every line at its cut, read in the connected `@Audio N` voices
+ * (`Name (@Audio 1, delivery): "line"`, the Seed Audio 1.5 dialogue form).
  */
 export function audioPrompt(project, episode, seg, opts = {}) {
   const params = paramsOf(project);
@@ -2182,20 +2185,20 @@ export function audioPrompt(project, episode, seg, opts = {}) {
   } else lines.push('No music.');
   if (mode === 'full') {
     const voices = audioReferences(project, episode, seg);
-    voices.forEach((r, i) => references.push({ label: `@Audio${i + 1}`, entity: r.entity, asset: r.asset, why: r.why }));
+    voices.forEach((r, i) => references.push({ label: `@Audio ${i + 1}`, entity: r.entity, asset: r.asset, why: r.why }));
     const labelOf = new Map(references.map((r) => [r.entity, r.label]));
     cuts.forEach((c, k) => {
       let t = starts[k] + (Number(params.speechLeadSeconds) || 0);
       for (const l of claimedLines(scene, [c])) {
         const ch = characterById(project, l.speaker);
         const secs = lineSeconds(l.line, params);
-        const who = l.speaker === 'VO' ? 'an off-screen inner voice' : labelOf.get(l.speaker) ? `${labelOf.get(l.speaker)} (${identityOf(ch)})` : identityOf(ch);
-        const how = speechDirection(ch, l.delivery, 'en');
-        lines.push(`${tc(t, Math.min(total, t + secs))} ${who}${how ? `, ${how},` : ''} says: ${l.line}`);
+        const name = l.speaker === 'VO' ? 'Inner voice' : displayName(project, l.speaker, episode.ep);
+        const tags = [labelOf.get(l.speaker), l.speaker === 'VO' ? 'off-screen' : identityOf(ch), speechDirection(ch, l.delivery, 'en')].filter(Boolean);
+        lines.push(`${tc(t, Math.min(total, t + secs))} ${name} (${tags.join(', ')}): "${String(l.line).replace(QUOTE_RE_G, '')}"`);
         t += secs;
       }
     });
-    lines.push('Dialogue only from the lines above; no other voices.');
+    lines.push(`Speak only the quoted dialogue; do not read names, timecodes or directions aloud.${music.intent ? ' Music stays low, under the voices.' : ''} No other voices.`);
   } else lines.push('No dialogue, no vocals, no narration.');
   const prompt = lines.join('\n');
   return { segment: seg.id, mode, seconds: total, prompt, references, model: AUDIO_MODEL };
@@ -4751,7 +4754,7 @@ export const GATES = [
     }
     return out;
   }),
-  gate('audio-track', 'storyboard', 'Seed Audio node per segment: the derived prompt fits the model (≤ 120 s, ≤ 2048 chars, ≤ 3 voices in full mode)', (ctx) => {
+  gate('audio-track', 'storyboard', 'Seed Audio node per segment: the derived prompt fits the model (≤ 360 s, ≤ 10000 chars, ≤ 6 voices in full mode)', (ctx) => {
     const { project, params } = ctx;
     const out = [];
     if (NO_SEGMENT_TRACK.includes(params.audioTrack)) return out;
@@ -5580,9 +5583,9 @@ export function segmentPlan(project, episode) {
 }
 
 /**
- * The text sent to the voice model: a parenthetical acting direction followed by the line.
- * Measured on Seed Audio 1.0: the parenthetical is obeyed, not spoken (a 12-character line ran
- * 5.17 s plain and 4.88 s with the direction), so it costs nothing in the sample's length.
+ * The text sent to the voice model: a parenthetical acting direction followed by the quoted line —
+ * the Seed Audio 1.5 form (delivery in parentheses, the full spoken text in quotes). The
+ * parenthetical is obeyed, not spoken, so it costs nothing in the sample's length.
  */
 /**
  * The full prompt of one image node on the characters / scenes / props canvas, in the project's
@@ -5694,7 +5697,9 @@ export function voiceSamplePrompt(character, params = {}) {
   bits.push('\u5e72\u58f0\uff0c\u65e0\u914d\u4e50\u65e0\u97f3\u6548');
   // Quote marks inside the direction get read aloud; the parenthetical is an instruction, not text.
   const brief = bits.join('\uff1b').replace(QUOTE_RE_G, '');
-  return brief ? `\uff08${brief}\uff09${line}` : line;
+  // Seed Audio 1.5 rejects speech without the full line, and reads only what is quoted.
+  const spoken = line ? `\u201c${line.replace(QUOTE_RE_G, '')}\u201d` : '';
+  return brief ? `\uff08${brief}\uff09${spoken}` : spoken;
 }
 
 /** How long the voice model will take over the sample line (its speech rate, not the reading rate). */

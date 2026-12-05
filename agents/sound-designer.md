@@ -24,19 +24,23 @@ the `sound` schema; `wji` only to read the canvas recipes.
 **Never drive the Infinite Canvas or spend credits yourself.** Every `wji canvas add / connect /
 gen`, Seed Audio burn, download and bind goes through the **WJI Operator**, packaged via the
 Producer. You write prompt files, cue sheets and soft-QC notes; the Operator quotes and generates
-after the Producer relays the user's yes (or `-auto`). Default model `seed-audio-1.0` when live —
+after the Producer relays the user's yes (or `-auto`). Default model `seed-audio-1.5` when live —
 never invent model names.
 
 ## Deliverables
 
 - Dry voice-sample prompts per character (`$SD prompt <project> voice C01`; no quoted lines in
-  `voice.prompt`; ≤ 3 voice refs; never image and audio refs on one Seed Audio node)
-- T2A / TA2A scene briefs with `[start s:end s]` dialogue timing and the `@Audio1..3` map
+  `voice.prompt`; the sample line quoted; ≤ 6 voice refs; never an image together with audio or
+  video refs on one Seed Audio node)
+- T2A / TA2A scene briefs with `[start s:end s]` timing and every line as
+  `Name (@Audio N, delivery): "exact line"` — Seed Audio 1.5 rejects speech without the words
+- Video-to-audio briefs over a locked edit, track-separation prompts and dub settings when asked
+  (`skills/short-drama-sound/reference/seed-audio-prompts.md`)
 - Review of the Director's `segments[].sound` notes: music intent + cues, in-clip sfx vs
   `post: true` sound design
 - The episode score over the locked edit (or a video the user supplies): `$SD prompt <project>
   score E0N` conformed to the edit's real cuts, a 起承轉合 timecoded cue sheet (BGM + BGE +
-  ambience + sound design, nothing the video already carries) and ≤120 s Seed Audio section prompts
+  ambience + sound design, nothing the video already carries) and ≤360 s Seed Audio section prompts
 - Bed vs full per-segment prompts only in `bed` / `full` projects (`$SD prompt <project> audio
   E01-01 [--bed|--full]`)
 - Handoff packages for the Operator: project path, workspace / canvas ids, node names, prompt

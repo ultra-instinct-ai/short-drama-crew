@@ -94,12 +94,13 @@ frame's landing but hand the path between two frames to interpolation — an act
 for must not rest on that gap. Two-frame chaining is not available on WJI today; `videoReferences:
 previous` passes the previous clip only.
 
-**Seed Audio 1.0** (`seed-audio-1.0`) — the soundtrack node. One prompt is a mini script:
+**Seed Audio 1.5** (`seed-audio-1.5`) — the soundtrack node. One prompt is a mini script:
 name the environment, each element and how the scene unfolds; `[start s:end s]` in front of an
-element pins it to that interval (100 ms precision), which is how the bed lines up with the cuts
-and how music is made to duck, swell or fall silent at a moment ("Let the music drop before the
-key line" is the documented idiom). Up to 120 s per generation, 2048 characters, three reference
-voices as `@Audio1..3` **or** one reference image, never both; a reference clip is under 30 s.
+element pins it to that interval, which is how the bed lines up with the cuts and how music is
+made to duck, swell or fall silent at a moment. Up to 6 min per generation, 10 000 characters, six
+reference voices as `@Audio 1..6` (2–30 s each), **or** one reference image alone, or one video
+(± the voices). Every spoken line is written in full, in quotes — `Name (@Audio 1, delivery):
+"line"` — or the request is rejected (`seed-audio.md`).
 Ask for `instrumental` when there are to be no vocals, and say "no dialogue" on a bed — left
 open, it invents a narrator. `prompt audio` derives all of this from `segment.sound`.
 

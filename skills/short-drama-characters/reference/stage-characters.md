@@ -114,8 +114,8 @@ short acted line that becomes the character's voice asset.
 
 - **`line`**: one line in the drama's language, **3–5 s at `params.speechCharsPerSecond`**
   (default 2.4 — the voice model speaks far slower than the 4.5 chars/s the script uses for
-  reading, so that is **8–12 Chinese characters**, not twenty). Gated. No quote marks: the
-  engine reads them.
+  reading, so that is **8–12 Chinese characters**, not twenty). Gated. No quote marks in the
+  field: the engine adds them around the line (Seed Audio 1.5 speaks only quoted text).
 - **`direction`**: how *this line* is acted, in the drama's language.
 - Pick a line that shows the character's default register, not a plot moment: it is a timbre
   reference, and every later clip inherits it.
@@ -123,12 +123,12 @@ short acted line that becomes the character's voice asset.
 ### The prompt the model actually receives
 
 `prompt <project> voice C01` composes it from the fields you already wrote — you do not write it
-by hand, and it is a **parenthetical instruction followed by the line**:
+by hand, and it is a **parenthetical instruction followed by the quoted line**:
 
 ```
 （三十五歲上下女；基隆地方電台深夜節目主持人；性格冷靜、自持、嘴硬、念舊；偏低的胸腔共鳴，帶一點沙；
 中低音域，起伏小；慢，句尾拖半拍；台灣口音國語，捲舌音輕；克制的溫柔，預設是平靜；
-此刻貼著麥克風，像只講給一個人聽）這裡是海風電台。
+此刻貼著麥克風，像只講給一個人聽）“這裡是海風電台。”
 ```
 
 In order: age + gender, identity, `profile.personality`, then `voice.timbre` / `pitch` / `pace` /
@@ -136,7 +136,7 @@ In order: age + gender, identity, `profile.personality`, then `voice.timbre` / `
 only when `voice.accent` is empty — the drama-language wording wins. Quote marks are stripped,
 because inside the parenthetical they would be read aloud.
 
-**The parenthetical is obeyed, not spoken.** Measured on Seed Audio 1.0: the same 8-character line
+**The parenthetical is obeyed, not spoken.** Measured on Seed Audio 1.0, and the 1.5 guide keeps the rule (directions in parentheses, speech in quotes): the same 8-character line
 ran 3.16 s bare and 3.50 s behind a ~100-character description — speaking that description would
 have added some forty seconds. It came back slower and lower, as the description asked. So write
 the voice fields richly: personality, rhythm, where the voice sits, what it does at the end of a
@@ -181,9 +181,9 @@ wji fs set <id> --merge content=@/tmp/C01.md --merge image_prompt=@/tmp/C01-shee
 | --- | --- | --- | --- |
 | headshot (image, generate) | GPT Image 2.5 Sunburst (or the best image model listed) | 1:1 | `image.prompt` + `clean front-facing portrait, plain background` |
 | sheet (image, generate, `--from` headshot) | same | 16:9 | `@image1 is the face to match exactly. ` + `image.sheet` |
-| **voice (audio, generate, `--from` headshot)** | **`seed-audio-1.0`** | — | `prompt voice C01` — `（direction）line` |
+| **voice (audio, generate, `--from` headshot)** | **`seed-audio-1.5`** | — | `prompt voice C01` — `（direction）“line”` |
 
-**The voice node references the headshot.** Seed Audio 1.0 does 参考图片配音: given the face it
+**The voice node references the headshot.** Seed Audio 1.5 does 参考图片配音 (image-to-audio): given the face it
 invents a voice that fits it, which is why the headshot must be approved first. It takes exactly
 one reference, so pass only the headshot node. About 3.6 credits a sample.
 

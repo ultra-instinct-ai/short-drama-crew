@@ -22,7 +22,9 @@ metadata:
 Paths are relative to this skill's folder. The engine, `schema.md` and the fixture live in
 `../short-drama-core/`; `$SD` is the engine alias defined there.
 
-Read `reference/seed-audio-prompts.md` (the model, T2A / TA2A, dry voiceprints, the SCENE brief)
+Read `reference/seed-audio-prompts.md` (Seed Audio 1.5: tasks and limits, the quoted speaker-line
+grammar, timeline format, voice design, dry voiceprints, beds, dialogue scenes, video-to-audio,
+separation, dubbing)
 and `reference/bgm-sfx.md` (the segment `sound` fields, in-clip vs `post` sfx, cue verbs, SFX table,
 intent bank, the rows per `params.cinematography` preset and per segment grammar — check those
 before writing `sound.music` cues). Mixing theory and terms (DX / MX / FX, M&E, BGM vs BGE, Foley,
@@ -51,7 +53,7 @@ its last frame — a swell cannot carry across a cut, and every clip invents its
 The Sound Designer writes prompts, cue sheets and soft-QC notes only. The **Operator** runs every
 Infinite Canvas / Seed Audio action that spends credits or mutates a canvas: `wji canvas add
 audio`, connect, gen, download, bind, `fs set`, `asset upload`. Never invent model names — list the
-live ones; the crew default is `seed-audio-1.0`. Quote first; generate only after the Producer
+live ones; the crew default is `seed-audio-1.5`. Quote first; generate only after the Producer
 relays the user's yes (or `-auto`).
 
 Hand-off package for the Operator: project path, workspace / canvas ids, node names, prompt file
@@ -64,7 +66,7 @@ Follow `reference/mix-over-video.md`; the same steps score a video the user supp
 
 - Start from `$SD prompt <project> score E01 [--fps 24]`: SMPTE rows for the scene beds (BGE),
   every line (where the music ducks), each segment's music cues at episode time, the `post` sound
-  design, the sfx already in the clips, the hook / turns / 爽点 / cliff, and the ≤120 s sections.
+  design, the sfx already in the clips, the hook / turns / 爽点 / cliff, and the ≤360 s sections.
   It is the *planned* timeline.
 - Conform it to the edit. If `edits/E01.fcproj` exists, read the cuts from
   `filmcraft-cli --project edits/E01.fcproj inspect sequence`. Otherwise detect cuts, dialogue
@@ -78,7 +80,7 @@ Follow `reference/mix-over-video.md`; the same steps score a video the user supp
   swell, duck, drop, silence, sting, out — one intent per story section, carried across cuts.
 - Write the **cue sheet with precise timecode** — SMPTE `HH:MM:SS:FF` at the edit's fps plus
   seconds to 0.1 s, hits snapped to cut frames, `SPECIAL:` on hero moments.
-- Turn it into Seed Audio bed prompts, one per ≤120 s section split at a scene change or a music
+- Turn it into Seed Audio bed prompts, one per ≤360 s section split at a scene change or a music
   silence (no voices, nothing already in picture, music ducked under dialogue), and package them.
 - Mix spec: dialogue is the anchor; BGM sidechain-ducked (amount by ear); mobile / social target
   about −16 LUFS, ≤ −1 dBTP (a recommendation — guideline §6). Lay the stems in SoundCraft
@@ -96,7 +98,7 @@ Follow `reference/mix-over-video.md`; the same steps score a video the user supp
   written in a different language from the dialogue, the opening comes out garbled — write a clean
   sample prompt in the dialogue language into the hand-off and tell the Operator to paste that.
 - `bed` / `full` projects only: `$SD prompt <project> audio E01-01 [--bed|--full]` — the segment's
-  cut-timed soundtrack; `--full` adds the lines in the connected `@Audio1..3` voices.
+  cut-timed soundtrack; `--full` adds the lines, quoted, in the connected `@Audio 1..6` voices.
 
 ## Checklist
 

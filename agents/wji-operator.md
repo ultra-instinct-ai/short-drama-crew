@@ -31,7 +31,7 @@ govern every call). `short-drama-core` for `workspace-layout.md`, `operations-cl
   so a resumed run never duplicates.
 - `audioTrack: post` (default): no per-segment soundtrack node. When every clip is bound,
   `manifest` asks for the episode's `wji.assets.edit` (the locked cut, `wji asset upload`), then
-  `wji.assets.mix` — the Sound Designer's ≤120 s Seed Audio section prompts as `E0N score K`
+  `wji.assets.mix` — the Sound Designer's ≤360 s Seed Audio section prompts as `E0N score K`
   nodes on the episode canvas, mixed under the edit at their offsets (recipe in `canvas-recipes.md`).
 - Seedance 2.5 task modes go through `--set`: an **extend** segment (`manifest` says
   `--set taskMode=extend --set outputFormat=mp4 (after E0N-0k is generated)`) takes the previous

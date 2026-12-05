@@ -49,7 +49,7 @@ Bold ratios are the only sources of 4:5 and 2:3 on the platform. No image model 
 
 | Model | Length | Refs | Use |
 | --- | --- | --- | --- |
-| `seed-audio-1.0` | ≤ 120 s | 1 image + up to 3 reference audios (≤ 30 s each) for voice cloning | voice-over, product sound beds, a jingle; mp3 / wav / pcm / ogg |
+| `seed-audio-1.5` | ≤ 6 min | 1 image alone, or up to 6 reference audios (2–30 s each, ≤ 180 s in all) for voice cloning, or 1 video (± the audios) to score a cut | voice-over, product sound beds, a sound-alike score over the finished spot, translation dubbing, stem separation; every spoken word quoted in the prompt; instrumental music only (sung jingles are unreliable) — one instrument for a 15 s spot, music kept low under the VO; mp3 / wav / pcm / ogg |
 
 Voice cloning needs the speaker's consent on file; see `reference/compliance.md`.
 
@@ -84,7 +84,7 @@ Voice cloning needs the speaker's consent on file; see `reference/compliance.md`
 - **21:9 cinematic video** → `seedance-2.5` / `2.0`, `minimax-h3`.
 - **Extending or editing an existing clip** → `seedance-2.5-ref` with task mode extend / edit.
 - **4K video** → `seedance-2.0`, `veo-3.1`, `minimax-h3` (upsampled).
-- **Voice-over or jingle** → `seed-audio-1.0`.
+- **Voice-over, music bed or a dubbed version** → `seed-audio-1.5` (write the VO as `Speaker (@Audio 1, tone, pace): "exact line"`).
 
 Duration, resolution and reference counts above are the accepted ranges; cost scales with
 resolution and seconds, so quote the estimate before generating.
